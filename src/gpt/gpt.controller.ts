@@ -27,6 +27,7 @@ import { AudioToTextDto } from './dtos/audio-to-text.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { ImageGenerationDto } from './dtos/image-generation.dto';
+import { ImageVariationDto } from './dtos/image-variation.dto';
 
 @Controller('gpt')
 export class GptController {
@@ -153,5 +154,10 @@ export class GptController {
       type: 'image/png',
       disposition: 'filename="image.png"',
     });
+  }
+
+  @Post('image-variation')
+  imageVariation(@Body() imageGenerationDto: ImageVariationDto) {
+    return this.gptService.generateImageVariation(imageGenerationDto);
   }
 }

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import OpenAI from 'openai';
 import fs from 'fs';
+import { downloadBase64ImageAsPng } from '../../helpers/download-image-as-png';
 
 interface Options {
   prompt: string;
@@ -20,40 +21,49 @@ export const imageGenerationUseCase = async (
 ) => {
   const { prompt, maskImage, originalImage } = options;
 
-  // Todo: verificar el original image.
+  if (!originalImage || !maskImage) {
+    const response = await openAI.images.generate({
+      prompt,
+      model: 'gpt-image-1.5',
+      n: 1,
+      size: '1024x1024',
+      quality: 'auto',
+      output_format: 'png',
+      // response_format: 'b64_json',
+    });
 
-  const response = await openAI.images.generate({
+    const imageName = await downloadBase64ImageAsPng(
+      response.data?.[0].b64_json ?? '',
+    );
+
+    const publicUrl = `${process.env.SERVER_URL}/gpt/image-generation/${imageName}`;
+
+    return {
+      url: publicUrl,
+    };
+  }
+
+  const maskPath = await downloadBase64ImageAsPng(maskImage);
+  const originalImagePath = await downloadBase64ImageAsPng(originalImage);
+
+  const response = await openAI.images.edit({
+    image: fs.createReadStream(originalImagePath),
+    mask: fs.createReadStream(maskPath),
     prompt,
     model: 'gpt-image-1.5',
     n: 1,
     size: '1024x1024',
-    quality: 'auto',
-    // response_format: 'b64_json',
+    // output_format: 'png',
   });
 
-  // const folderPath = path.resolve(
-  //   __dirname,
-  //   '..',
-  //   '..',
-  //   '..',
-  //   'generated',
-  //   'images',
-  // );
+  const localImagePath = await downloadBase64ImageAsPng(
+    response.data?.[0].b64_json ?? '',
+  );
+  const fileName = path.basename(localImagePath);
 
-  const folderPath = path.resolve('./', 'generated/images');
-
-  const imageFile = path.resolve(folderPath, `${new Date().getTime()}.png`);
-
-  await fs.promises.mkdir(folderPath, { recursive: true });
-
-  const base64 = response.data?.[0].b64_json;
-
-  const buffer = Buffer.from(base64!, 'base64');
-
-  await fs.promises.writeFile(imageFile, buffer);
+  const publicUrl = `localhost:3000/${fileName}`;
 
   return {
-    // url: response.data?.[0].b64_json,
-    localPath: '',
+    url: publicUrl,
   };
 };

@@ -9,6 +9,7 @@ import {
   TextToAudioOptions,
   textToAudioUseCase,
   translateUseCase,
+  imageVariationUseCase,
 } from './use-cases';
 import { OrthographyDto } from './dtos/orthography.dto';
 import OpenAI from 'openai';
@@ -18,6 +19,7 @@ import { TranslateDto } from './dtos/translate.dto';
 import path from 'path';
 import fs from 'fs';
 import { ImageGenerationDto } from './dtos/image-generation.dto';
+import { ImageVariationDto } from './dtos/image-variation.dto';
 
 @Injectable()
 export class GptService {
@@ -89,5 +91,9 @@ export class GptService {
     }
 
     return imageFile;
+  }
+
+  async generateImageVariation({ baseImage }: ImageVariationDto) {
+    return imageVariationUseCase(this.openAI, { baseImage });
   }
 }
