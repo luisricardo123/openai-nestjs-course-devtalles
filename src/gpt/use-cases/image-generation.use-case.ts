@@ -43,8 +43,8 @@ export const imageGenerationUseCase = async (
     };
   }
 
-  const maskPath = await downloadBase64ImageAsPng(maskImage);
-  const originalImagePath = await downloadBase64ImageAsPng(originalImage);
+  const maskPath = await downloadBase64ImageAsPng(maskImage, true);
+  const originalImagePath = await downloadBase64ImageAsPng(originalImage, true);
 
   const response = await openAI.images.edit({
     image: fs.createReadStream(originalImagePath),
