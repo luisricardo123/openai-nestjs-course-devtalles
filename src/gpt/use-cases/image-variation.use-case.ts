@@ -31,7 +31,7 @@ export const imageVariationUseCase = async (
     model: 'gpt-image-1.5',
     // n: 1,
     // size: '1024x1024',
-    // output_format: 'png',
+    // output_format: 'url',
   });
 
   console.log(response);
